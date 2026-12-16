@@ -1,11 +1,11 @@
-name = "agrimag-r2-api"
+﻿name = "agrimag-r2-api"
 main = "src/index.ts"
-compatibility_date = "2026-11-13"
-
-[[r2_buckets]]
-binding = "R2_BUCKET"
-bucket_name = "agrimag-media"
+compatibility_date = "2025-05-01"
 
 [vars]
-FIREBASE_PROJECT_ID = "fena-f00d0"
-ALLOWED_ORIGIN = "https://fena-f00d0.web.app,http://localhost:3000,http://127.0.0.1:3000"
+FIREBASE_PROJECT_ID = "agrimag-28075"
+ALLOWED_ORIGIN = "https://agrimag.pages.dev,https://agrimag.co.mz,http://localhost:5173"
+
+[[r2_buckets]]
+binding = "AGRI_MEDIA"
+bucket_name = "agrimag-media"
