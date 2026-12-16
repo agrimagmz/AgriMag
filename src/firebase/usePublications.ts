@@ -3,7 +3,16 @@ import type { Magazine } from '../types';
 import { isFirebaseConfigured } from './config';
 import { listPublishedPublications } from './publications';
 
+const staticMagazineAssets: Record<string, { pdfUrl: string; thumbnailUrl: string }> = {
+  '11': {
+    pdfUrl: '/magazines/edicao-11-2019.pdf',
+    thumbnailUrl: '/covers/edicao-11-2019.jpg',
+  },
+};
+
 function toMagazine(id: number, item: Awaited<ReturnType<typeof listPublishedPublications>>[number]): Magazine {
+  const editionNumber = item.editionNumber.match(/\d+/)?.[0] || String(id);
+  const staticAssets = staticMagazineAssets[editionNumber];
   return {
     id,
     edition: item.editionNumber,
@@ -11,8 +20,8 @@ function toMagazine(id: number, item: Awaited<ReturnType<typeof listPublishedPub
     title: item.title,
     excerpt: item.description,
     price: '150,00 MT',
-    coverImage: item.thumbnailUrl,
-    pdfUrl: item.pdfUrl,
+    coverImage: item.thumbnailUrl || staticAssets?.thumbnailUrl || '',
+    pdfUrl: item.pdfUrl || staticAssets?.pdfUrl,
     accent: '#CFEEDC',
     pages: item.pages,
   };
