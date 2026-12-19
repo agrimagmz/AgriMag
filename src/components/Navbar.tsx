@@ -8,13 +8,19 @@ type NavbarProps = {
   onRequestQuote: () => void;
 };
 
-export function BrandMark({ light: _light = false }: { light?: boolean }) {
+export function BrandMark({
+  light: _light = false,
+  className = 'h-[150px]',
+}: {
+  light?: boolean;
+  className?: string;
+}) {
   return (
-    <a href="#inicio" className="group inline-flex items-center gap-2.5" aria-label="AgriMag — início">
-      <img 
-        src="/Images/Logo AgriMag-01.png" 
-        alt="AgriMag" 
-        className="h-[150px] w-auto brightness-0 invert" 
+    <a href="#inicio" className="group inline-flex items-center" aria-label="AgriMag — início">
+      <img
+        src="/Images/Logo AgriMag-01.png"
+        alt="AgriMag"
+        className={`${className} w-auto brightness-0 invert`}
       />
     </a>
   );
@@ -61,9 +67,13 @@ export function Navbar({ activeSection, onOpenMenu, onRequestQuote }: NavbarProp
         </div>
       </header>
 
-      <header className="fixed inset-x-0 top-0 z-40 flex h-[72px] items-center justify-between border-b border-agriDark/10 bg-slate-50/95 px-5 backdrop-blur-lg lg:hidden">
+      <header className="fixed inset-x-0 top-0 z-40 flex h-[72px] items-center justify-between border-b border-white/10 bg-agriDark/95 px-5 text-white shadow-lg shadow-agriDark/5 backdrop-blur-lg lg:hidden">
         <BrandMark />
-        <button onClick={onOpenMenu} className="focus-ring grid h-11 w-11 place-items-center rounded-full bg-agriDark text-white" aria-label="Abrir menu">
+        <button
+          onClick={onOpenMenu}
+          className="focus-ring grid h-11 w-11 place-items-center rounded-full bg-agriGreen text-white transition hover:bg-[#08aa50]"
+          aria-label="Abrir menu"
+        >
           <Menu className="h-5 w-5" />
         </button>
       </header>
