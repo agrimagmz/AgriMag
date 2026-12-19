@@ -59,9 +59,15 @@ export async function createPublication(input: Omit<PublicationRecord, 'id' | 'p
   } catch (error) {
     throw error;
   }
+  const publicationRef = doc(db, 'publications', publication.id);
   const pdfAsset = await uploadPublicationAsset(pdf, publication.id, 'pdf');
-  const thumbnailAsset = thumbnail ? await uploadPublicationAsset(thumbnail, publication.id, 'thumbnail') : { path: '', url: '' };
-  await updateDoc(doc(db, 'publications', publication.id), { pdfUrl: pdfAsset.url, pdfStoragePath: pdfAsset.path, thumbnailUrl: thumbnailAsset.url, thumbnailStoragePath: thumbnailAsset.path, updatedAt: serverTimestamp() });
+  await updateDoc(publicationRef, { pdfUrl: pdfAsset.url, pdfStoragePath: pdfAsset.path, updatedAt: serverTimestamp() });
+  if (thumbnail) {
+    const thumbnailAsset = await uploadPublicationAsset(thumbnail, publication.id, 'thumbnail');
+    await updateDoc(publicationRef, { thumbnailUrl: thumbnailAsset.url, thumbnailStoragePath: thumbnailAsset.path, updatedAt: serverTimestamp() });
+  } else {
+    await updateDoc(publicationRef, { thumbnailUrl: '', thumbnailStoragePath: '', updatedAt: serverTimestamp() });
+  }
   return publication.id;
 }
 
