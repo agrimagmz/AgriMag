@@ -30,7 +30,7 @@ function fromPublication(item: PublicationRecord): AdminMagazine {
     id: item.id,
     edition: item.editionNumber,
     title: item.title,
-    category: item.category,
+    category: normalizePublicationCategory(item.category),
     description: item.description,
     date: item.publicationDate,
     pages: item.pages,
@@ -73,6 +73,10 @@ const categoryLabels: Record<PublicationCategory, { pt: string; en: string }> = 
   ministerial: { pt: 'Relatórios Ministeriais', en: 'Ministerial Reports' },
   guide: { pt: 'Guias Temáticos', en: 'Thematic Guides' },
 };
+
+function normalizePublicationCategory(category: unknown): PublicationCategory {
+  return typeof category === 'string' && category in categoryLabels ? category as PublicationCategory : 'regular';
+}
 
 function StatCard({ label, value, trend, icon: Icon, accent = 'green' }: { label: string; value: string; trend: string; icon: typeof Users; accent?: 'green' | 'blue' | 'amber' | 'purple' }) {
   const accents = { green: 'bg-agriGreen/15 text-agriGreen', blue: 'bg-cyan-400/10 text-cyan-300', amber: 'bg-amber-400/10 text-amber-300', purple: 'bg-violet-400/10 text-violet-300' };
