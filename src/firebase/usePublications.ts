@@ -18,8 +18,16 @@ function toMagazine(id: number, item: Awaited<ReturnType<typeof listPublishedPub
   };
 }
 
+function editionNumber(edition: string) {
+  return Number(edition.match(/\d+/)?.[0] || 0);
+}
+
+function sortByNewestEdition(items: Magazine[]) {
+  return [...items].sort((left, right) => editionNumber(right.edition) - editionNumber(left.edition));
+}
+
 export function usePublishedMagazines(fallback: Magazine[]) {
-  const [items, setItems] = useState<Magazine[]>(isFirebaseConfigured ? [] : fallback);
+  const [items, setItems] = useState<Magazine[]>(isFirebaseConfigured ? [] : sortByNewestEdition(fallback));
   const [loading, setLoading] = useState(isFirebaseConfigured);
   const [error, setError] = useState('');
 
@@ -28,7 +36,7 @@ export function usePublishedMagazines(fallback: Magazine[]) {
     let active = true;
     setLoading(true);
     listPublishedPublications()
-      .then((records) => { if (active) setItems(records.map((record, index) => toMagazine(Number(record.editionNumber.match(/\d+/)?.[0]) || index + 1, record))); })
+      .then((records) => { if (active) setItems(sortByNewestEdition(records.map((record, index) => toMagazine(Number(record.editionNumber.match(/\d+/)?.[0]) || index + 1, record)))); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [fallback]);

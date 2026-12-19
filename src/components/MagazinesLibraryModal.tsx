@@ -11,7 +11,7 @@ type MagazinesLibraryModalProps = {
   onClose: () => void;
 };
 
-const ITEMS_PER_PAGE = 4;
+const ITEMS_PER_PAGE = 6;
 
 export function MagazinesLibraryModal({
   open,
