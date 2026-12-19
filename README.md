@@ -1,41 +1,44 @@
-🌱 AgriMag — Infraestrutura e Arquitetura Técnica
+# AgriMag
 
-Bem-vindo ao repositório oficial da plataforma AgriMag (agrimag.co.mz). Este documento serve como um guia rápido para a equipa e para a administração compreenderem como a nossa estrutura digital está organizada.
+Plataforma web da AgriMag, revista e plataforma de agronegócios de Moçambique.
 
-🔐 Centralização e Propriedade
+## Arquitetura de produção
 
-Todos os serviços e ferramentas críticas da plataforma estão centralizados e vinculados à conta oficial da empresa:
+- **Cloudflare Pages:** frontend React/Vite e deploy contínuo a partir do branch `main`.
+- **Cloudflare DNS:** domínio `agrimag.co.mz` e `www.agrimag.co.mz`.
+- **Cloudflare R2:** PDFs, capas e imagens no bucket `agrimag-media`.
+- **Cloudflare Worker:** API `agrimag-r2-api` para uploads e eliminações autenticados.
+- **Firebase Authentication:** login administrativo por email/password.
+- **Cloud Firestore:** catálogo de publicações, serviços e portfólio.
+- **GitHub:** código-fonte e histórico do projeto.
 
-Conta Principal: agrimagmz@gmail.com
+O Firebase Storage e o Firebase Hosting não fazem parte da arquitetura de produção.
 
-Esta abordagem garante que a AgriMag mantenha total propriedade, segurança, continuidade e autonomia sobre os seus ativos digitais, independentemente de alterações na equipa técnica.
+## Desenvolvimento local
 
-🛠️ Arquitetura da Plataforma
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
 
-A infraestrutura do site está dividida em três pilares principais que trabalham em conjunto:
+Para autenticação e Firestore, preencha as variáveis `VITE_FIREBASE_*`. Para uploads administrativos, configure também:
 
-1. GitHub — Repositório de Código ("O Cofre")
+```env
+VITE_R2_API_URL=https://agrimag-r2-api.agrimag.workers.dev
+```
 
-Função: Armazenamento seguro de todo o código-fonte do projeto e histórico completo de versões.
+## Build de produção
 
-Importância: Permite acompanhar todas as atualizações e correções feitas no sistema. Caso seja necessária uma intervenção futura por qualquer outro técnico, todo o código estará devidamente organizado e acessível aqui.
+```bash
+npm run build
+```
 
-2. Firebase — Alojamento (Hosting)
+No Cloudflare Pages:
 
-Função: Servidor onde a aplicação web está hospedada.
+```text
+Build command: npm run build
+Output directory: dist
+```
 
-Importância: Mantém o site online, rápido e disponível 24 horas por dia para todos os visitantes e utilizadores.
-
-3. Cloudflare — Gestão de DNS e Segurança
-
-Função: Intermediação entre o domínio oficial (agrimag.co.mz) e os servidores do Firebase.
-
-Importância: Gere os registos de DNS, acelera o carregamento das páginas (CDN) e fornece uma camada extra de proteção e certificados de segurança (SSL/HTTPS).
-
-💰 Custos de Operação
-
-Plano Atual: Gratuito (Free Tier) em todas as plataformas acima mencionadas (GitHub, Firebase e Cloudflare).
-
-Objetivo: A arquitetura foi desenhada para operar com custo zero de infraestrutura pelo maior tempo possível, mantendo alta performance e escalabilidade conforme o crescimento do tráfego da AgriMag.
-
-Documentação mantida pela Equipa Técnica — AgriMag.
+Consulte [FIREBASE_SETUP.md](./FIREBASE_SETUP.md) para Authentication, Firestore, custom claim `admin` e publicação das regras.

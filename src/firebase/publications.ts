@@ -1,6 +1,5 @@
 import { addDoc, collection, deleteDoc, doc, getDocs, query, serverTimestamp, updateDoc, where } from 'firebase/firestore';
-import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
-import { firestore, firebaseStorage } from './config';
+import { firestore } from './config';
 import { deleteR2Asset, uploadR2Asset } from '../r2/client';
 import { isR2Configured } from '../r2/config';
 
@@ -49,15 +48,11 @@ export async function listPublications(): Promise<PublicationRecord[]> {
 }
 
 export async function uploadPublicationAsset(file: File, publicationId: string, kind: 'pdf' | 'thumbnail') {
+  if (!isR2Configured) throw new Error('Configure VITE_R2_API_URL para carregar ficheiros no Cloudflare R2.');
   const safeName = file.name.toLowerCase().replace(/[^a-z0-9.\-_]+/g, '-');
   const path = `publications/${publicationId}/${kind}/${Date.now()}-${safeName}`;
-  if (isR2Configured) {
-    const uploaded = await uploadR2Asset(file, path);
-    return { path: uploaded.key, url: uploaded.url };
-  }
-  if (!firebaseStorage) throw new Error('Configure VITE_R2_API_URL ou Firebase Storage antes de carregar ficheiros.');
-  const snapshot = await uploadBytes(ref(firebaseStorage, path), file, { contentType: file.type });
-  return { path, url: await getDownloadURL(snapshot.ref) };
+  const uploaded = await uploadR2Asset(file, path);
+  return { path: uploaded.key, url: uploaded.url };
 }
 
 export async function createPublication(input: Omit<PublicationRecord, 'id' | 'pdfUrl' | 'thumbnailUrl' | 'pdfStoragePath' | 'thumbnailStoragePath'>, pdf: File, thumbnail?: File) {
@@ -90,8 +85,8 @@ export async function deletePublication(id: string) {
   const existing = (await getDocs(collection(db, 'publications'))).docs.find((item) => item.id === id)?.data() as Partial<PublicationRecord> | undefined;
   for (const path of [existing?.pdfStoragePath, existing?.thumbnailStoragePath]) {
     if (!path) continue;
-    if (isR2Configured) await deleteR2Asset(path).catch(() => undefined);
-    else if (firebaseStorage) await deleteObject(ref(firebaseStorage, path)).catch(() => undefined);
+    if (!isR2Configured) throw new Error('Configure VITE_R2_API_URL para eliminar ficheiros do Cloudflare R2.');
+    await deleteR2Asset(path).catch(() => undefined);
   }
   await deleteDoc(doc(db, 'publications', id));
 }

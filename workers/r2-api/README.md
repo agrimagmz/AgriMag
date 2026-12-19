@@ -12,7 +12,7 @@ npx wrangler r2 bucket create agrimag-media
 npx wrangler secret put ALLOWED_ORIGIN
 ```
 
-O `ALLOWED_ORIGIN` deve ser a origem exacta do frontend, por exemplo `https://fena-f00d0.web.app` ou o domínio de produção.
+O `ALLOWED_ORIGIN` deve incluir as origens exactas do frontend, por exemplo `https://agrimag.pages.dev`, `https://agrimag.co.mz`, `https://www.agrimag.co.mz` e `http://localhost:5173` para desenvolvimento.
 
 ## Desenvolvimento
 

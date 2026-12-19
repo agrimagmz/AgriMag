@@ -2,18 +2,6 @@ import type { Magazine } from '../types';
 
 export const magazines: Magazine[] = [
   {
-    id: 11,
-    edition: 'Edição N.º 11',
-    date: '2019',
-    title: 'Revista AgriMag N.º 11',
-    excerpt: 'Edição especial da AgriMag dedicada ao agronegócio moçambicano.',
-    price: '150,00 MT',
-    coverImage: '/covers/edicao-11-2019.jpg',
-    pdfUrl: '/magazines/edicao-11-2019.pdf',
-    accent: '#D8EEE7',
-    pages: 108,
-  },
-  {
     id: 8,
     edition: 'Edição N.º 8',
     date: 'Maio / Junho 2018',
