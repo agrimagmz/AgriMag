@@ -144,19 +144,11 @@ export function AdminPanel({ onBack }: AdminPanelProps) {
   useEffect(() => {
     if (!uploading) return undefined;
     const timer = window.setInterval(() => setUploadProgress((current) => {
-      if (current >= 100) { window.clearInterval(timer); return 100; }
-      return Math.min(current + 12, 100);
+      if (current >= 92) { window.clearInterval(timer); return 92; }
+      return Math.min(current + 8, 92);
     }), 120);
     return () => window.clearInterval(timer);
   }, [uploading]);
-
-  useEffect(() => {
-    if (uploading && uploadProgress >= 100) {
-      const timer = window.setTimeout(() => setUploading(false), 300);
-      return () => window.clearTimeout(timer);
-    }
-    return undefined;
-  }, [uploading, uploadProgress]);
 
   const selectPdf = (event: ChangeEvent<HTMLInputElement>) => {
     const next = event.target.files?.[0];
