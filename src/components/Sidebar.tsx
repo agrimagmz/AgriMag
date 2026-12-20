@@ -1,4 +1,4 @@
-import { ArrowUpRight, CalendarDays, FileText, Home, Instagram, Leaf, Mail, Menu, Phone, Sprout, Users, X } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, FileText, Home, Instagram, Mail, Phone, Sprout, Users, X } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { LanguageToggle } from './LanguageToggle';
 
@@ -29,9 +29,8 @@ export function Sidebar({ open, onClose, onRequestQuote }: SidebarProps) {
       <button className="absolute inset-0 h-full w-full bg-agriDark/50 backdrop-blur-[2px]" onClick={onClose} aria-label={t.sidebar.close} />
       <aside className="animate-slide-in-left relative flex h-full w-[78%] max-w-[360px] flex-col overflow-y-auto bg-agriDark px-6 pb-7 pt-6 text-white shadow-2xl">
         <div className="flex items-center justify-between">
-          <a href="#inicio" onClick={handleLinkClick} className="inline-flex items-center gap-2 text-white">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/10"><Leaf className="h-4 w-4 text-agriGreen" /></span>
-            <span className="font-display text-xl font-extrabold tracking-[-0.05em]">Agri<span className="text-agriGreen">Mag</span></span>
+          <a href="#inicio" onClick={handleLinkClick} className="inline-flex items-center rounded-lg bg-white px-2 py-1.5 shadow-sm">
+            <img src="/Images/logo-agrimag-cropped.png" alt="AgriMag" className="h-8 w-[126px] object-contain" />
           </a>
           <div className="flex items-center gap-2">
             <LanguageToggle compact />

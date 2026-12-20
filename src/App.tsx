@@ -13,6 +13,7 @@ import { AdminPanel } from './components/AdminPanel';
 import { PortfolioSection } from './components/PortfolioSection';
 import { AdminRoute } from './components/AdminRoute';
 import { NewsModal } from './components/InformationModal';
+import { Seo } from './components/Seo';
 
 
 const trackedSections = ['inicio', 'sobre', 'revistas', 'servicos', 'portfolio', 'subscricao', 'contactos'];
@@ -81,10 +82,15 @@ export default function App() {
     setIsAdminRoute(false);
   };
 
-  if (isAdminRoute) return <AdminRoute onBack={leaveAdmin}><AdminPanel onBack={leaveAdmin} /></AdminRoute>;
+  if (isAdminRoute) return <><Seo title="Administração — AgriMag" description="Área reservada de administração da plataforma AgriMag." path="/admin" indexable={false} /><AdminRoute onBack={leaveAdmin}><AdminPanel onBack={leaveAdmin} /></AdminRoute></>;
 
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
+      <Seo
+        title="AgriMag — Agronegócios de Moçambique"
+        description="A primeira revista e plataforma de agronegócios de Moçambique: informação, consultoria, gestão de projectos e eventos para transformar o sector."
+        path="/"
+      />
       <Navbar activeSection={activeSection} onOpenMenu={() => setDrawerOpen(true)} onRequestQuote={() => openQuote()} />
       <Sidebar open={drawerOpen} onClose={() => setDrawerOpen(false)} onRequestQuote={() => openQuote()} />
       <main>
