@@ -8,10 +8,10 @@ type NavbarProps = {
   onRequestQuote: () => void;
 };
 
-export function BrandMark({ light: _light = false }: { light?: boolean }) {
+export function BrandMark({ className = 'h-10 w-[126px]' }: { light?: boolean; className?: string }) {
   return (
-    <a href="#inicio" className="group inline-flex items-center gap-2.5" aria-label="AgriMag — início">
-      <span className="flex h-10 w-[126px] items-center rounded-lg bg-white px-2 py-1.5 shadow-sm">
+    <a href="#inicio" className="group inline-flex items-center" aria-label="AgriMag — início">
+      <span className={`flex items-center rounded-lg bg-white px-2 py-1.5 shadow-sm ${className}`}>
         <img src="/Images/logo-agrimag-cropped.png" alt="AgriMag" className="h-full w-full object-contain" />
       </span>
     </a>
@@ -39,11 +39,7 @@ export function Navbar({ activeSection, onOpenMenu, onRequestQuote }: NavbarProp
               const section = link.href.slice(1);
               const isActive = activeSection === section;
               return (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className={`relative py-2 text-[13px] font-semibold transition-colors ${isActive ? 'text-white' : 'text-white/62 hover:text-white'}`}
-                >
+                <a key={link.href} href={link.href} className={`relative py-2 text-[13px] font-semibold transition-colors ${isActive ? 'text-white' : 'text-white/62 hover:text-white'}`}>
                   {link.label}
                   <span className={`absolute inset-x-0 -bottom-0.5 mx-auto h-0.5 rounded-full bg-agriGreen transition-all ${isActive ? 'w-full' : 'w-0'}`} />
                 </a>
@@ -59,9 +55,9 @@ export function Navbar({ activeSection, onOpenMenu, onRequestQuote }: NavbarProp
         </div>
       </header>
 
-      <header className="fixed inset-x-0 top-0 z-40 flex h-[72px] items-center justify-between border-b border-white/10 bg-agriDark/95 px-5 text-white shadow-lg shadow-agriDark/10 backdrop-blur-lg lg:hidden">
-        <BrandMark />
-        <button onClick={onOpenMenu} className="focus-ring grid h-11 w-11 place-items-center rounded-full bg-agriGreen text-white shadow-lg shadow-agriGreen/20" aria-label="Abrir menu">
+      <header className="fixed inset-x-0 top-0 z-40 flex h-[72px] items-center justify-between border-b border-white/10 bg-agriDark/95 px-5 text-white shadow-lg shadow-agriDark/5 backdrop-blur-lg lg:hidden">
+        <BrandMark className="h-9 w-[116px]" />
+        <button onClick={onOpenMenu} className="focus-ring grid h-11 w-11 place-items-center rounded-full bg-agriGreen text-white transition hover:bg-[#08aa50]" aria-label="Abrir menu">
           <Menu className="h-5 w-5" />
         </button>
       </header>
