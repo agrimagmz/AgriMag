@@ -20,7 +20,8 @@ type SeoProps = {
 
 const SITE_NAME = 'AgriMag';
 const SITE_ORIGIN = 'https://agrimag.co.mz';
-const DEFAULT_IMAGE = `${SITE_ORIGIN}/Images/logo-agrimag-cropped.png`;
+const DEFAULT_IMAGE = `${SITE_ORIGIN}/og-image.jpg`;
+const LOGO_URL = `${SITE_ORIGIN}/Images/logo-agrimag-cropped.png`;
 const DEFAULT_AUTHOR = 'AgriMag';
 
 function absoluteUrl(value: string) {
@@ -49,7 +50,15 @@ function setLink(rel: string, href: string) {
   element.href = href;
 }
 
-export function Seo({ title, description, path = '/', image = DEFAULT_IMAGE, type = 'website', article, indexable = true }: SeoProps) {
+export function Seo({
+  title,
+  description,
+  path = '/',
+  image = DEFAULT_IMAGE,
+  type = 'website',
+  article,
+  indexable = true,
+}: SeoProps) {
   useEffect(() => {
     const canonical = absoluteUrl(path);
     const socialImage = absoluteUrl(image);
@@ -87,7 +96,7 @@ export function Seo({ title, description, path = '/', image = DEFAULT_IMAGE, typ
           '@type': 'Organization',
           name: SITE_NAME,
           url: SITE_ORIGIN,
-          logo: { '@type': 'ImageObject', url: DEFAULT_IMAGE },
+          logo: { '@type': 'ImageObject', url: LOGO_URL },
         },
         mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
       };
