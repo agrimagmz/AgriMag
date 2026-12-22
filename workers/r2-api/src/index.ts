@@ -4,6 +4,9 @@ export interface Env {
   AGRI_MEDIA: R2Bucket;
   FIREBASE_PROJECT_ID: string;
   ALLOWED_ORIGIN?: string;
+  RESEND_API_KEY?: string;
+  EMAIL_FROM?: string;
+  EMAIL_REPLY_TO?: string;
 }
 
 const MAX_PDF_BYTES = 35 * 1024 * 1024;
@@ -30,7 +33,7 @@ function cors(request: Request, env: Env, headers: HeadersInit = {}): Headers {
   return new Headers({
     ...(responseOrigin ? { 'Access-Control-Allow-Origin': responseOrigin } : {}),
     'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-File-Size',
-    'Access-Control-Allow-Methods': 'GET, PUT, DELETE, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
     ...headers,
@@ -90,6 +93,47 @@ function assetMetadata(key: string, contentType: string) {
   };
 }
 
+function validEmail(value: unknown): value is string {
+  return typeof value === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) && value.trim().length <= 254;
+}
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[character] || character);
+}
+
+async function sendLatestEdition(request: Request, env: Env): Promise<Response> {
+  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) return json(request, env, { error: 'Email service is not configured.' }, 503);
+  const payload = await request.json().catch(() => null) as { email?: unknown; language?: unknown; pdfUrl?: unknown; edition?: unknown } | null;
+  if (!payload || !validEmail(payload.email) || typeof payload.pdfUrl !== 'string' || typeof payload.edition !== 'string') {
+    return json(request, env, { error: 'Email, edition and PDF URL are required.' }, 400);
+  }
+
+  let pdfUrl: URL;
+  try { pdfUrl = new URL(payload.pdfUrl); } catch { return json(request, env, { error: 'Invalid PDF URL.' }, 400); }
+  if (pdfUrl.origin !== new URL(request.url).origin || !/^\/assets\/publications\/[a-zA-Z0-9_-]+\/pdf\/[a-zA-Z0-9._-]+$/.test(pdfUrl.pathname)) {
+    return json(request, env, { error: 'PDF URL is not an AgriMag publication asset.' }, 400);
+  }
+
+  const isEnglish = payload.language === 'en';
+  const edition = escapeHtml(payload.edition.trim());
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: env.EMAIL_FROM,
+      to: [payload.email.trim().toLowerCase()],
+      ...(env.EMAIL_REPLY_TO ? { reply_to: env.EMAIL_REPLY_TO } : {}),
+      subject: isEnglish ? `AgriMag edition ${edition}` : `Edição AgriMag ${edition}`,
+      html: isEnglish
+        ? `<p>Thank you for subscribing to AgriMag.</p><p>Your latest edition is ready:</p><p><a href="${pdfUrl.toString()}">Download edition ${edition} (PDF)</a></p>`
+        : `<p>Obrigado por subscrever a AgriMag.</p><p>A edição mais recente está disponível:</p><p><a href="${pdfUrl.toString()}">Baixar edição ${edition} (PDF)</a></p>`,
+    }),
+  });
+  if (!response.ok) return json(request, env, { error: 'Email provider rejected the message.' }, 502);
+  const result = await response.json().catch(() => ({})) as { id?: string };
+  return json(request, env, { ok: true, id: result.id || null });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     if (request.method === 'OPTIONS') {
@@ -100,6 +144,10 @@ export default {
 
     if (url.pathname === '/health') {
       return json(request, env, { ok: true, service: 'agrimag-r2-api' });
+    }
+
+    if (url.pathname === '/api/public/send-latest-edition' && request.method === 'POST') {
+      return sendLatestEdition(request, env);
     }
 
     if (url.pathname.startsWith('/assets/')) {

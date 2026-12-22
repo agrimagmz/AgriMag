@@ -5,6 +5,7 @@ import { downloadMagazinePdf } from '../lib/downloadPdf';
 import { useLanguage } from '../i18n/LanguageContext';
 import { magazineCopy } from '../i18n/translations';
 import { usePublishedMagazines } from '../firebase/usePublications';
+import { recordAnalyticsEvent } from '../firebase/publicLeads';
 
 export function MagazinesSection() {
   const [downloaded, setDownloaded] = useState<string | null>(null);
@@ -20,6 +21,7 @@ export function MagazinesSection() {
     } else {
       downloadMagazinePdf(copy?.edition ?? magazine.edition, copy?.date ?? magazine.date, copy?.title ?? magazine.title);
     }
+    void recordAnalyticsEvent({ eventType: 'download', language, metadata: { edition: magazine.edition, source: 'home-grid' } }).catch(() => undefined);
     setDownloaded(edition);
     window.setTimeout(() => setDownloaded(null), 3500);
   };

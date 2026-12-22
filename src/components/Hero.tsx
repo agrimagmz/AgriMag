@@ -1,5 +1,7 @@
 import { ArrowDownRight, ArrowUpRight, BookOpen, BriefcaseBusiness, MapPin, Sprout, TrendingUp } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { magazines } from '../data/magazines';
+import { usePublishedMagazines } from '../firebase/usePublications';
 
 type HeroProps = {
   onRequestQuote: () => void;
@@ -14,7 +16,9 @@ export function Hero({
   onInformation,
 }: HeroProps) {
   const { language, t } = useLanguage();
-  const coverTitle = language === 'en' ? 'Women Growing Mozambique' : 'Mulheres que fazem crescer Moçambique';
+  const { items } = usePublishedMagazines(magazines);
+  const latest = items[0] || magazines[0];
+  const coverTitle = latest.title || (language === 'en' ? 'Women Growing Mozambique' : 'Mulheres que fazem crescer Moçambique');
 
   return (
     <section id="inicio" className="relative isolate overflow-hidden bg-agriDark pt-[112px] text-white lg:pt-0">
@@ -59,11 +63,11 @@ export function Hero({
           <div className="absolute -left-7 top-10 hidden h-24 w-24 rounded-full border border-agriGreen/40 lg:block" />
           <div className="absolute -right-4 bottom-12 hidden h-20 w-20 rounded-full border border-white/15 lg:block" />
           <div className="relative mx-auto aspect-[0.86] w-[74%] rotate-[-4deg] overflow-hidden rounded-[28px] bg-agriSand shadow-floating transition duration-500 hover:rotate-[-1deg]">
-            <img src="https://pub-62ede2df544b4c7d8720ddf4acc3e1e0.r2.dev/WhatsApp%20Image%202026-10-05%20at%2020.09.39%20(2).jpeg" alt="Campo agrícola ao amanhecer em Moçambique" className="h-full w-full object-cover" />
+            <img src={latest.coverImage} alt={`Capa da edição ${latest.edition}`} className="h-full w-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-b from-agriDark/10 via-transparent to-agriDark/80" />
             <div className="absolute inset-x-6 top-6 flex items-center justify-between text-white/80">
               <span className="rounded-full border border-white/30 bg-agriDark/30 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.2em] backdrop-blur">AgriMag</span>
-              <span className="text-[10px] font-bold uppercase tracking-[0.18em]">N.º 08</span>
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em]">{latest.edition}</span>
             </div>
             <div className="absolute inset-x-7 bottom-7">
               <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-agriGreen">{t.hero.magazineLabel}</p>

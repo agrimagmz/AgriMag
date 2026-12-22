@@ -5,6 +5,7 @@ import { downloadMagazinePdf } from '../lib/downloadPdf';
 import { useLanguage } from '../i18n/LanguageContext';
 import { magazineCopy } from '../i18n/translations';
 import { usePublishedMagazines } from '../firebase/usePublications';
+import { recordAnalyticsEvent } from '../firebase/publicLeads';
 
 type MagazinesLibraryModalProps = {
   open: boolean;
@@ -127,6 +128,7 @@ export function MagazinesLibraryModal({
                     } else {
                       downloadMagazinePdf(copy?.edition ?? magazine.edition, copy?.date ?? magazine.date, copy?.title ?? magazine.title);
                     }
+                    void recordAnalyticsEvent({ eventType: 'download', language, metadata: { edition: magazine.edition, source: 'library' } }).catch(() => undefined);
                   }}
                   className="focus-ring mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-agriGreen px-4 py-3 text-xs font-bold text-white shadow-sm transition-all hover:bg-[#079947] hover:shadow-md active:scale-[0.98]"
                 >

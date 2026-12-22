@@ -5,6 +5,18 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.admin == true;
     }
 
+    function hasCommonLeadFields() {
+      return request.resource.data.email is string
+        && request.resource.data.email.size() >= 5
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.language is string
+        && request.resource.data.language in ['pt', 'en']
+        && request.resource.data.consent == true
+        && request.resource.data.status is string
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+    }
+
     match /publications/{publicationId} {
       allow read: if resource.data.status == 'published' || isAdmin();
       allow create, update, delete: if isAdmin();
@@ -20,8 +32,35 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    match /subscribers/{subscriberId} {
+      allow get, list: if isAdmin();
+      allow create: if !exists(/databases/$(database)/documents/subscribers/$(subscriberId))
+        && hasCommonLeadFields()
+        && request.resource.data.keys().hasOnly(['email', 'emailHash', 'source', 'language', 'consent', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.emailHash is string
+        && request.resource.data.source is string
+        && request.resource.data.status == 'active';
+      allow update, delete: if isAdmin();
+    }
+
+    match /quotes/{quoteId} {
+      allow get, list: if isAdmin();
+      allow create: if !exists(/databases/$(database)/documents/quotes/$(quoteId))
+        && hasCommonLeadFields()
+        && request.resource.data.keys().hasOnly(['name', 'organization', 'email', 'message', 'service', 'language', 'consent', 'source', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.organization is string
+        && request.resource.data.message is string
+        && request.resource.data.source == 'homepage-quote'
+        && request.resource.data.status == 'new';
+      allow update, delete: if isAdmin();
+    }
+
     match /analyticsEvents/{eventId} {
-      allow create: if request.resource.data.eventType is string;
+      allow create: if request.resource.data.eventType in ['page_view', 'subscription', 'download', 'quote']
+        && request.resource.data.language in ['pt', 'en']
+        && request.resource.data.path is string
+        && request.resource.data.createdAt == request.time;
       allow read, update, delete: if isAdmin();
     }
   }

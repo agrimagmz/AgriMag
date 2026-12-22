@@ -1,19 +1,21 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { MagazinesSection } from './components/MagazinesSection';
 import { Navbar } from './components/Navbar';
-import { QuoteModal } from './components/QuoteModal';
 import { ServicesSection } from './components/ServicesSection';
 import { Sidebar } from './components/Sidebar';
 import { SubscriptionSection } from './components/SubscriptionSection';
-import { MagazinesLibraryModal } from './components/MagazinesLibraryModal';
 import { useLanguage } from './i18n/LanguageContext';
-import { AdminPanel } from './components/AdminPanel';
 import { PortfolioSection } from './components/PortfolioSection';
 import { AdminRoute } from './components/AdminRoute';
-import { NewsModal } from './components/InformationModal';
 import { Seo } from './components/Seo';
+import { recordAnalyticsEvent } from './firebase/publicLeads';
+
+const AdminPanel = lazy(() => import('./components/AdminPanel').then((module) => ({ default: module.AdminPanel })));
+const QuoteModal = lazy(() => import('./components/QuoteModal').then((module) => ({ default: module.QuoteModal })));
+const MagazinesLibraryModal = lazy(() => import('./components/MagazinesLibraryModal').then((module) => ({ default: module.MagazinesLibraryModal })));
+const NewsModal = lazy(() => import('./components/InformationModal').then((module) => ({ default: module.NewsModal })));
 
 
 const trackedSections = ['inicio', 'sobre', 'revistas', 'servicos', 'portfolio', 'subscricao', 'contactos'];
@@ -38,6 +40,7 @@ function AboutSection() {
 }
 
 export default function App() {
+  const { language } = useLanguage();
   const [isAdminRoute, setIsAdminRoute] = useState(() => window.location.pathname === '/admin');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [quoteOpen, setQuoteOpen] = useState(false);
@@ -68,6 +71,10 @@ export default function App() {
   }, [isAdminRoute]);
 
   useEffect(() => {
+    if (!isAdminRoute) void recordAnalyticsEvent({ eventType: 'page_view', language }).catch(() => undefined);
+  }, [isAdminRoute, language]);
+
+  useEffect(() => {
     document.body.style.overflow = drawerOpen || quoteOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [drawerOpen, quoteOpen]);
@@ -82,7 +89,7 @@ export default function App() {
     setIsAdminRoute(false);
   };
 
-  if (isAdminRoute) return <><Seo title="Administração — AgriMag" description="Área reservada de administração da plataforma AgriMag." path="/admin" indexable={false} /><AdminRoute onBack={leaveAdmin}><AdminPanel onBack={leaveAdmin} /></AdminRoute></>;
+  if (isAdminRoute) return <><Seo title="Administração — AgriMag" description="Área reservada de administração da plataforma AgriMag." path="/admin" indexable={false} /><AdminRoute onBack={leaveAdmin}><Suspense fallback={<div className="grid min-h-screen place-items-center bg-[#061f25] text-agriGreen">A carregar o painel...</div>}><AdminPanel onBack={leaveAdmin} /></Suspense></AdminRoute></>;
 
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
@@ -106,15 +113,11 @@ export default function App() {
         <SubscriptionSection />
       </main>
       <Footer />
-      <QuoteModal open={quoteOpen} service={quoteService} onClose={() => setQuoteOpen(false)} />
-      <MagazinesLibraryModal
-        open={magazinesLibraryOpen}
-        onClose={() => setMagazinesLibraryOpen(false)}
-      />
-      <NewsModal
-        open={informationOpen}
-        onClose={() => setInformationOpen(false)}
-      />
+      <Suspense fallback={null}>
+        <QuoteModal open={quoteOpen} service={quoteService} onClose={() => setQuoteOpen(false)} />
+        <MagazinesLibraryModal open={magazinesLibraryOpen} onClose={() => setMagazinesLibraryOpen(false)} />
+        <NewsModal open={informationOpen} onClose={() => setInformationOpen(false)} />
+      </Suspense>
     </div>
   );
 }
