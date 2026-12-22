@@ -108,19 +108,19 @@ function buildEditionEmail(isEnglish: boolean, edition: string, pdfUrl: string) 
 
   const t = isEnglish
     ? {
-      subject: `AgriMag edition ${edition}`,
-      title: `Edition ${number} is ready`,
-      intro: 'Thank you for subscribing to AgriMag. Your latest edition is available as a PDF.',
-      button: 'Download PDF',
-      fallback: 'If the button does not work, copy this link into your browser:',
-    }
+        subject: `AgriMag edition ${edition}`,
+        title: `Edition ${number} is ready`,
+        intro: 'Thank you for subscribing to AgriMag. Your latest edition is available as a PDF.',
+        button: 'Download PDF',
+        fallback: 'If the button does not work, copy this link into your browser:',
+      }
     : {
-      subject: `Edição AgriMag ${edition}`,
-      title: `A edição ${number} já está disponível`,
-      intro: 'Obrigado por subscrever a AgriMag. A edição mais recente está disponível em PDF.',
-      button: 'Baixar PDF',
-      fallback: 'Se o botão não funcionar, copie este link para o navegador:',
-    };
+        subject: `Edição AgriMag ${edition}`,
+        title: `A edição ${number} já está disponível`,
+        intro: 'Obrigado por subscrever a AgriMag. A edição mais recente está disponível em PDF.',
+        button: 'Baixar PDF',
+        fallback: 'Se o botão não funcionar, copie este link para o navegador:',
+      };
 
   const html = `
     <div style="background:#eef2ea;padding:32px 12px;font-family:Arial,sans-serif;color:#24331f;">
