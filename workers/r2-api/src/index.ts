@@ -15,6 +15,7 @@ const jwks = createRemoteJWKSet(
   new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com')
 );
 
+
 function allowedOrigin(request: Request, env: Env): string {
   const origin = request.headers.get('Origin') || '';
   const configured = (env.ALLOWED_ORIGIN || '')
@@ -101,10 +102,48 @@ function escapeHtml(value: string) {
   return value.replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[character] || character);
 }
 
+function buildEditionEmail(isEnglish: boolean, edition: string, pdfUrl: string) {
+  const number = escapeHtml(edition);
+  const url = escapeHtml(pdfUrl);
+
+  const t = isEnglish
+    ? {
+      subject: `AgriMag edition ${edition}`,
+      title: `Edition ${number} is ready`,
+      intro: 'Thank you for subscribing to AgriMag. Your latest edition is available as a PDF.',
+      button: 'Download PDF',
+      fallback: 'If the button does not work, copy this link into your browser:',
+    }
+    : {
+      subject: `Edição AgriMag ${edition}`,
+      title: `A edição ${number} já está disponível`,
+      intro: 'Obrigado por subscrever a AgriMag. A edição mais recente está disponível em PDF.',
+      button: 'Baixar PDF',
+      fallback: 'Se o botão não funcionar, copie este link para o navegador:',
+    };
+
+  const html = `
+    <div style="background:#eef2ea;padding:32px 12px;font-family:Arial,sans-serif;color:#24331f;">
+      <div style="max-width:560px;margin:0 auto;background:#ffffff;">
+        <div style="background:#1f4d2b;border-bottom:6px solid #e0a82e;padding:28px 32px;color:#ffffff;font:bold 30px Georgia,serif;">AgriMag</div>
+        <div style="padding:32px;font-size:16px;line-height:1.6;">
+          <h1 style="margin:0 0 16px;font:bold 24px Georgia,serif;">${t.title}</h1>
+          <p style="margin:0 0 28px;">${t.intro}</p>
+          <a href="${url}" style="display:inline-block;background:#1f4d2b;color:#ffffff;padding:14px 24px;border-radius:6px;font-weight:bold;text-decoration:none;">${t.button}</a>
+          <p style="margin:28px 0 0;font-size:13px;color:#5c6b57;word-break:break-all;">${t.fallback}<br><a href="${url}" style="color:#1f4d2b;">${url}</a></p>
+        </div>
+      </div>
+    </div>`;
+
+  const text = `${t.intro}\n\n${pdfUrl}`;
+
+  return { subject: t.subject, html, text };
+}
+
 async function sendLatestEdition(request: Request, env: Env): Promise<Response> {
   if (!env.RESEND_API_KEY || !env.EMAIL_FROM) return json(request, env, { error: 'Email service is not configured.' }, 503);
   const payload = await request.json().catch(() => null) as { email?: unknown; language?: unknown; pdfUrl?: unknown; edition?: unknown } | null;
-  if (!payload || !validEmail(payload.email) || typeof payload.pdfUrl !== 'string' || typeof payload.edition !== 'string') {
+  if (!payload || !validEmail(payload.email) || typeof payload.pdfUrl !== 'string' || typeof payload.edition !== 'string' || payload.edition.length > 40) {
     return json(request, env, { error: 'Email, edition and PDF URL are required.' }, 400);
   }
 
@@ -114,8 +153,8 @@ async function sendLatestEdition(request: Request, env: Env): Promise<Response> 
     return json(request, env, { error: 'PDF URL is not an AgriMag publication asset.' }, 400);
   }
 
-  const isEnglish = payload.language === 'en';
-  const edition = escapeHtml(payload.edition.trim());
+  const { subject, html, text } = buildEditionEmail(payload.language === 'en', payload.edition.trim(), pdfUrl.toString());
+
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
@@ -123,10 +162,9 @@ async function sendLatestEdition(request: Request, env: Env): Promise<Response> 
       from: env.EMAIL_FROM,
       to: [payload.email.trim().toLowerCase()],
       ...(env.EMAIL_REPLY_TO ? { reply_to: env.EMAIL_REPLY_TO } : {}),
-      subject: isEnglish ? `AgriMag edition ${edition}` : `Edição AgriMag ${edition}`,
-      html: isEnglish
-        ? `<p>Thank you for subscribing to AgriMag.</p><p>Your latest edition is ready:</p><p><a href="${pdfUrl.toString()}">Download edition ${edition} (PDF)</a></p>`
-        : `<p>Obrigado por subscrever a AgriMag.</p><p>A edição mais recente está disponível:</p><p><a href="${pdfUrl.toString()}">Baixar edição ${edition} (PDF)</a></p>`,
+      subject,
+      html,
+      text,
     }),
   });
   if (!response.ok) return json(request, env, { error: 'Email provider rejected the message.' }, 502);
